@@ -1,24 +1,36 @@
-#include <iostream>
 #include "../include/Utils.hpp"
 #include "../include/Polynomial.hpp"
+#include "../include/Options.hpp"
+#include "../include/parsing.hpp"
 
 using namespace std;
 
 int main(int ac, char **av) {
-    if (ac != 2) {
-        display_args_error();
+    Options options;
+    try {
+        // get options
+        options = Options::parse(ac, av);
+        display_options(options);
+
+        // parse
+        Parsing parser;
+        vector<Monomial> monomials = parser.parse(*options.equation);
+        display_monomials(monomials);
+
+        // solve
+        Polynomial polymoly(monomials, options);
+        polymoly.solve();
+        
+    } catch (const std::invalid_argument& e) {
+        cerr << e.what() << endl;
+        cerr << Options::usage() << endl;
         return 1;
     }
 
-    try {
-        Polynomial polynom{ av[1] };
-        polynom.parse();
-        // polynom.info();
-        // polynom.reduce();
-        // polynom.solve();
-    } catch (const std::exception& e) {
-        cerr << BOLD << RED << "Exception: " << e.what() << RESET << endl;
+    if (options.help) {
+        cout << Options::usage() << endl;
+        return 0;
     }
-
+    
     return 0;
 }

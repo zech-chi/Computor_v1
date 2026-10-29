@@ -1,6 +1,6 @@
 NAME = computor
 
-FLAGS = -Wall -Wextra -Werror -std=c++17 -O2
+FLAGS = -Wall -Wextra -Werror -std=c++23 -O2
 
 SRCS = $(wildcard src/*.cpp)
 

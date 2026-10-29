@@ -1,80 +1,108 @@
 #include "../include/Polynomial.hpp"
 
-Polynomial::Polynomial(const std::string& expr)  : polynome(expr)
+Polynomial::Polynomial(const vector<Monomial>& monomials,
+                       const Options& options)
+    : monomials(monomials), options(options)
 {
-    if (DEBUG) {
-        cout << BOLD << YELLOW  << "Polynomial constructor called" << RESET << endl; 
+    for (const Monomial& term : monomials) {
+        poly[term.exponent] += term.coefficient;
     }
 }
 
 
-pair<string, string> get_left_and_right_expression(const string &s) {
-    size_t pos = s.find('=');
-    // if = not find so unvalid argument
-    if (pos == string::npos) {
-        throw invalid_argument("Invalid Polynome, should contain '='!\n");
+void Polynomial::display_reduced_form() const {
+    // if verbose enabled display clarification
+    if (options.verbose) {
+        cout << GREEN
+             << "After moving all terms to the left and combining like terms:"
+             << RESET << '\n';
     }
-    string left_expression = s.substr(0, pos);
-    string right_expression = s.substr(pos + 1);
+    
+    cout << BOLD << CYAN << "Reduced form: " << RESET;
 
-    if (DEBUG) {
-        cout << BOLD << YELLOW << "left_expression: \"" << left_expression << "\"" << endl;
-        cout << BOLD << YELLOW << "right_expression: \"" << right_expression << "\"" << endl;
+    if (poly.empty()) {
+        cout << BOLD << CYAN << "0 * X^0 = 0" << RESET << endl;
+        return;
     }
 
-    return {left_expression, right_expression};
 
+    bool mono_displayed = false;
+
+    for (auto it = poly.rbegin(); it != poly.rend(); ++it) {
+        int exponent = it->first;
+        double coefficient = it-> second;
+
+        // no need to display things with coefficient = 0
+        if (coefficient == 0) {
+            continue;
+        }
+
+        if (!mono_displayed) {
+            if (coefficient < 0)
+                cout << "-";
+        } else {
+            cout << (coefficient < 0 ? " - " : " + ");
+        }
+
+        if (coefficient < 0) {
+            coefficient *= -1;
+        }
+
+        cout << coefficient;
+
+        cout << " * X^" << exponent;
+
+        mono_displayed = true;
+    }
+
+    if (!mono_displayed) {
+        cout << "0";
+    }
+
+    cout << " = 0" << endl;
 }
 
-// static bool isValid(char token) {
-//     if (isdigit(token)) return true;
-//     if (isspace(token)) return true;  
-//     if (string("+-*^X=.").find(token) != string::npos) return true;
-//     return false;
-// }
+int Polynomial::get_degree() const {
+    if (poly.empty())
+        return -1;
 
-static vector<pair<string, int>> getTokens(string &s) {
-    vector<pair<string, int>> tokens;
-    size_t start = 0;
-    size_t pos = s.find_first_of("+-", start);
-
-    while (pos != string::npos) {
-        int sign = (s[pos] == '-') ? -1 : 1;
-        tokens.push_back({ s.substr(start, pos - start), sign });
-        start = pos + 1;
-        pos = s.find_first_of("+-", start);
-    }
-
-    return tokens;
+    return poly.rbegin()->first;
 }
 
-void displayTokens(const vector<pair<string, int>> &tokens) {
-    for (auto [t, s]: tokens) {
-        cout << t << " ";
-        if (s == 1) cout << "Positive";
-        else cout << "Negative";
-        cout << endl;
-    }
-}
 
-void Polynomial::parse() {
-    if (DEBUG) {
-        cout << BOLD << YELLOW  << "Parsing polynomial: " << polynome << RESET << endl;
+void Polynomial::solve() {
+    // remove mono with 0 coefficient
+    for (auto it = poly.begin(); it != poly.end(); ) {
+        if (it->second == 0)
+            it = poly.erase(it);
+        else
+            ++it;
     }
 
-    /*
-        step1: left_expression = right_expression
-    */
-    auto [left_expression, right_expression] = get_left_and_right_expression(polynome);
-    /*
-        step2: extract all tokens (Monomials not parsed yeat) from left_expression and right_expression
-        pair<string, int>
-        string to hold expression
-        int to hold the sign
-    */
-    vector<pair<string, int>> left_tokens = getTokens(left_expression);
-    vector<pair<string, int>> right_tokens = getTokens(right_expression);
+    display_reduced_form();
 
-    displayTokens(left_tokens);
-    displayTokens(right_tokens);
+
+    int degree = get_degree();
+
+    // you need to come back to this case displaying 0 = 0 ain't help seeing it clear
+    if (degree == -1) {
+        cout << BOLD << CYAN << "Any real number is a solution." << RESET << endl;
+        return;
+    }
+
+    if (degree == 0) {
+        cout << BOLD << CYAN << "No solution." << RESET << endl;
+        return;
+    }
+
+    // display polynom degree
+    cout << BOLD << CYAN << "Polynomial degree: " << RESET;
+    cout << degree << endl;
+
+    if (degree > 2) {
+        cout << BOLD << CYAN << "The polynomial degree is strictly greater than 2, I can't solve." << RESET << endl;
+        return;
+    }
+
+    cout << "to continue" << endl;
 }
