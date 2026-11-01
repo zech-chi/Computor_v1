@@ -6,7 +6,6 @@
 #include <vector>
 #include <map>
 #include <sstream>
-#include <cmath>
 #include <climits>
 
 using namespace std;
@@ -29,6 +28,7 @@ void display_monomials(const vector<Monomial>& monomials);
 double my_sqrt(double number);
 long long my_gcd(long long a, long long b);
 double my_abs(double value);
+bool my_isfinite(double value);
 // string format_fraction(long long numerator,
 //                        long long denominator,
 //                        bool imaginary = false);

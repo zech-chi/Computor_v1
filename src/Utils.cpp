@@ -114,6 +114,12 @@ double my_abs(double value) {
     return value < 0 ? -value : value;
 }
 
+bool my_isfinite(double value) {
+    const double maximum = numeric_limits<double>::max();
+
+    return value >= -maximum && value <= maximum;
+}
+
 // string format_fraction(long long numerator,
 //                        long long denominator,
 //                        bool imaginary = false) {

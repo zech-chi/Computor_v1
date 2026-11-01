@@ -38,7 +38,7 @@ double Parsing::parse_coefficient(const string& str) {
     istringstream input(str);
     double coefficient;
 
-    if (!(input >> coefficient) || !isfinite(coefficient)) {
+    if (!(input >> coefficient) || !my_isfinite(coefficient)) {
         throw invalid_argument("Invalid coefficient " + str);
     }
 
