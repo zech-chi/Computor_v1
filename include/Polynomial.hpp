@@ -77,6 +77,8 @@ private:
 
     void display_reduced_form() const;
     int get_degree() const;
+    void solve_degree_one();
+    void solve_degree_two();
 
 public:
     Polynomial(const vector<Monomial>& monomials, const Options& options);

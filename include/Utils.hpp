@@ -26,3 +26,9 @@ void display_args_error();
 struct Options;
 void display_options(const Options& options);
 void display_monomials(const vector<Monomial>& monomials);
+double my_sqrt(double number);
+long long my_gcd(long long a, long long b);
+double my_abs(double value);
+// string format_fraction(long long numerator,
+//                        long long denominator,
+//                        bool imaginary = false);

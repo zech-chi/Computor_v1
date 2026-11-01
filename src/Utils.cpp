@@ -52,3 +52,86 @@ void display_monomials(const vector<Monomial>& monomials) {
              << ")\n";
     }
 }
+
+
+double my_sqrt(double number) {
+
+    const double maximum = std::numeric_limits<double>::max();
+
+    // Reject infinity and NaN without using a math-library function.
+    if (!(number >= 0.0 && number <= maximum)) {
+        throw invalid_argument("Square root requires a finite, nonnegative number.");
+    }
+
+    if (number == 0)
+        return 0.0;
+
+    // Scale into [1, 4) so Newton's method handles tiny and large values.
+    double scaled = number;
+    double factor = 1.0;
+
+    while (scaled >= 4.0) {
+        scaled /= 4.0;
+        factor *= 2.0;
+    }
+
+    while (scaled < 1.0) {
+        scaled *= 4.0;
+        factor /= 2.0;
+    }
+
+    double guess = scaled;
+
+    for (int i = 0; i < 20; ++i) {
+        double next = (guess + scaled / guess) / 2.0;
+
+        // Stop when floating-point precision prevents further improvement.
+        if (next == guess)
+            break;
+
+        guess = next;
+    }
+
+    return guess * factor;
+}
+
+long long my_gcd(long long a, long long b) {
+    if (a < 0)
+        a = -a;
+    if (b < 0)
+        b = -b;
+
+    while (b != 0) {
+        long long remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+
+    return a;
+}
+
+double my_abs(double value) {
+    return value < 0 ? -value : value;
+}
+
+// string format_fraction(long long numerator,
+//                        long long denominator,
+//                        bool imaginary = false) {
+//     long long divisor = my_gcd(numerator, denominator);
+
+//     numerator /= divisor;
+//     denominator /= divisor;
+
+//     ostringstream output;
+
+//     if (!imaginary || numerator != 1)
+//         output << numerator;
+
+//     if (imaginary)
+//         output << "i";
+
+//     if (denominator != 1)
+//         output << "/" << denominator;
+
+//     return output.str();
+// }
