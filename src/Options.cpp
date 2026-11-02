@@ -4,18 +4,27 @@ Options Options::parse(int argc, char** argv)
 {
     Options options;
 
-    
+    for (int i = 1; i < argc; i++) {
+        string arg = argv[i];
 
-    options.verbose = false;
-    options.fractions = false;
-    options.radicals = false;
-    options.interactive = false;
-    options.help = false;
-    // options.equation = "10 * X^0 = 15 * X^0";
-    // options.equation = "4 * X^1 = 0";
-    // options.equation = "6 * X^0 = 6 * X^0";
-    options.equation = "1 * X^0 + 2 * X^1 + 5 * X^2 = 0";
-    // options.equation =  "8 * X^0 - 6 * X^1 + 0 * X^2 - 5.6 * X^3 = 3 * X^0";
+        if (arg == "-v")
+            options.verbose = true;
+        else if (arg == "-f")
+            options.fractions = true;
+        else if (arg == "-r")
+            options.radicals = true;
+        else if (arg == "-i")
+            options.interactive = true;
+        else if (arg == "-h")
+            options.help = true;
+        else if (arg.find('=') != string::npos) {
+            if (options.equation.has_value())
+                throw invalid_argument("Only one equation supported!");
+            options.equation = arg;
+        } else 
+            throw invalid_argument("Unknown arg: " + arg);
+
+    }
     return options;
 }
 

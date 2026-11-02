@@ -9,6 +9,7 @@
 #include <limits>
 #include <climits>
 #include <optional>
+#include <iomanip>
 
 using namespace std;
 
@@ -31,6 +32,5 @@ double my_sqrt(double number);
 long long my_gcd(long long a, long long b);
 double my_abs(double value);
 bool my_isfinite(double value);
-// string format_fraction(long long numerator,
-//                        long long denominator,
-//                        bool imaginary = false);
+string format_fraction(long long numerator, long long denominator);
+string convert_to_fraction(double a, double b);

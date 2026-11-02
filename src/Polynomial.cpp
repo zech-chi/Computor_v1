@@ -106,17 +106,31 @@ void Polynomial::solve_degree_one() {
         solution = 0.0;
     }
     
+    string fraction;
+    if (options.fractions)
+        fraction = convert_to_fraction(b, a);
+
     if (options.verbose) {
         cout << YELLOW
-            << a << " * X = " << b << endl
-            << "=> X = " << b << " / " << a << "" << endl
-            << "=> X = " << solution
-            << RESET << endl;
+            << a << " * X = " << b << endl;
+
+        if (!fraction.empty()) {
+            cout << "X = " << fraction;
+        } else {
+            cout << "X = " << b << "/" << a << endl
+                << "X = " << solution;
+        }
+
+        cout << RESET << endl;
     }
 
 
     cout << BOLD << CYAN << "The solution is:" << RESET << endl;
-    cout << solution << endl;
+
+    if (!fraction.empty())
+        cout << fraction << endl;
+    else
+        cout << solution << endl;
 }
 
 void Polynomial::solve_degree_two() {

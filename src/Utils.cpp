@@ -119,24 +119,37 @@ bool my_isfinite(double value) {
     return value >= -maximum && value <= maximum;
 }
 
-// string format_fraction(long long numerator,
-//                        long long denominator,
-//                        bool imaginary = false) {
-//     long long divisor = my_gcd(numerator, denominator);
+string format_fraction(long long numerator, long long denominator) {
+    if (denominator == 0)
+        throw invalid_argument("Cannot divide by 0!");
+    
+    if (denominator < 0) {
+        numerator *= -1;
+        denominator *= -1;
+    }
 
-//     numerator /= divisor;
-//     denominator /= divisor;
+    long long divisor = my_gcd(numerator, denominator);
+    numerator /= divisor;
+    denominator /= divisor;
 
-//     ostringstream output;
+    if (denominator == 1)
+        return to_string(numerator);
+    return to_string(numerator) + "/" + to_string(denominator);
+}
 
-//     if (!imaginary || numerator != 1)
-//         output << numerator;
 
-//     if (imaginary)
-//         output << "i";
+string convert_to_fraction(double a, double b) {
+    auto convert = [](double value) {
+        ostringstream out;
+        out << fixed << setprecision(6) << value;
+        string s = out.str();
+        s.erase(s.find('.'), 1);
+        return stoll(s);
+    };   
 
-//     if (denominator != 1)
-//         output << "/" << denominator;
-
-//     return output.str();
-// }
+    try {
+        return format_fraction(convert(a), convert(b));
+    } catch (const exception&) {
+        return "";
+    }
+}
