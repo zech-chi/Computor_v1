@@ -2,11 +2,9 @@
 
 Options Options::parse(int argc, char** argv)
 {
-    (void)argc; // to remove
-    (void)argv; // to remove
     Options options;
 
-    // throw std::invalid_argument("Invalid argument!"); // to remove
+    
 
     options.verbose = false;
     options.fractions = false;

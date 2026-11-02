@@ -3,7 +3,6 @@
 #include <optional>
 #include "../include/Options.hpp"
 #include "../include/parsing.hpp"
-#include <limits>
 
 void display_args_error() {
     cerr << RED << BOLD << "Error: Invalid argument! " << RESET << endl;

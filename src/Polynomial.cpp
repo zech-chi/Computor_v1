@@ -13,6 +13,9 @@ Polynomial::Polynomial(const vector<Monomial>& monomials,
 
 
     for (auto& [exponent, coefficient] : poly) {
+        if (!my_isfinite(coefficient) || !my_isfinite(sizes[exponent])) {
+            throw invalid_argument("Numerical overflow during reduction.");
+        }
         double tolerance = numeric_limits<double>::epsilon() * sizes[exponent];
         if (my_abs(coefficient) <= tolerance) {
             coefficient = 0;
@@ -95,6 +98,10 @@ void Polynomial::solve_degree_one() {
 
     double solution = b / a;
 
+    if (!my_isfinite(solution)) {
+        throw invalid_argument("Solution exceeds the supported numerical range.");
+    }
+
     if (solution == 0) {
         solution = 0.0;
     }
@@ -146,8 +153,12 @@ void Polynomial::solve_degree_two() {
         }
 
         double root = my_sqrt(delta);
-        double x1 = (-b - root) / (2.0 * a);
-        double x2 = (-b + root) / (2.0 * a);
+        double x1 = 0.5 * (-b - root) / a;
+        double x2 = 0.5 * (-b + root) / a;
+
+        if (!my_isfinite(x1) || !my_isfinite(x2)) {
+            throw invalid_argument("Solutions exceed the supported numerical range.");
+        }
 
         if (x1 == 0) {
             x1 = 0.0;
@@ -193,7 +204,11 @@ void Polynomial::solve_degree_two() {
 
         // to display + or - before term contains i I need to make sure that a become positive
         double aa = (a < 0) ? -a : a;
-        double imaginary = root / (2 * aa);
+        double imaginary = root / (2.0 * aa);
+
+        if (!my_isfinite(real) || !my_isfinite(imaginary)) {
+            throw invalid_argument("Solutions exceed the supported numerical range.");
+        }
 
         if (options.verbose) {
             cout << YELLOW
@@ -227,6 +242,10 @@ void Polynomial::solve_degree_two() {
         }
 
         double solution = -b / (2.0 * a);
+
+        if (!my_isfinite(solution)) {
+            throw invalid_argument("Solution exceeds the supported numerical range.");
+        }
 
         if (solution == 0) {
             solution = 0.0;
