@@ -1,6 +1,5 @@
 #pragma once
 #include "./Utils.hpp"
-#include "./Options.hpp"
 ///////////////////////// to remove ///////////////////////////////////
 /*
     1. Parse the equation.
@@ -45,13 +44,12 @@
              No real solutions; two complex conjugate solutions.
              x = -b / (2a) ± i * sqrt(-delta) / (2 * abs(a)).
 
-    6. Format the results according to the selected flags.
+    6. Display the solution(s).
 */
 ///////////////////////////// to remove /////////////////////////////////////////
 
 
 /*
-    display step by step how things become
     I need to implement a methode to check if the current step is : the Reduced form
     method to get the degree of the polynom
     and solving:
@@ -69,11 +67,8 @@
 class Polynomial {
 private:
     // key: exponent and value: coefficient.
-    map<int, double> poly; // sopranos
+    map<int, double> poly; // sopranos uncle poly hhh
     vector<Monomial> monomials;
-    Options options;
-    
-
 
     void display_reduced_form() const;
     int get_degree() const;
@@ -81,7 +76,7 @@ private:
     void solve_degree_two();
 
 public:
-    Polynomial(const vector<Monomial>& monomials, const Options& options);
+    Polynomial(const vector<Monomial>& monomials);
     void solve();
 };
 

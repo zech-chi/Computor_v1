@@ -22,12 +22,10 @@ if [[ ! -r $input ]]; then
     printf 'Cannot read %s\n' "$input" >&2
     exit 2
 fi
-for dependency in timeout sed; do
-    if ! command -v "$dependency" >/dev/null 2>&1; then
-        printf 'Required command missing: %s\n' "$dependency" >&2
-        exit 2
-    fi
-done
+if ! command -v timeout >/dev/null 2>&1; then
+    printf 'Required command missing: timeout\n' >&2
+    exit 2
+fi
 
 count=0
 normal=0
@@ -44,17 +42,10 @@ timed_out=0
         printf '\n========== CASE %03d ==========\n' "$count"
         printf 'Equation: %s\nOutput:\n' "$equation"
 
-        # Quote the equation as ONE argument. Capture both output streams and
-        # remove ANSI colors for a readable report. Close stdin so the program
-        # cannot consume the remaining test equations.
-        timeout --kill-after=1s "${seconds}s" "$program" "$equation" </dev/null 2>&1 |
-            sed -E $'s/\033\\[[0-9;]*m//g'
-        statuses=("${PIPESTATUS[@]}")
-        status=${statuses[0]}
-        if (( statuses[1] != 0 )); then
-            printf 'Report filtering failed.\n' >&2
-            exit 2
-        fi
+        # Quote the equation as ONE argument. Capture both output streams.
+        # Close stdin so the program cannot consume the remaining test equations.
+        timeout --kill-after=1s "${seconds}s" "$program" "$equation" </dev/null 2>&1
+        status=$?
         printf '\nExit status: %d\n' "$status"
 
         if (( status == 124 || status == 137 )); then

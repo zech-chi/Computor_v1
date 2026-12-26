@@ -1,112 +1,64 @@
-#include "../include/Colors.hpp"
 #include "../include/Utils.hpp"
-#include <optional>
-#include "../include/Options.hpp"
 #include "../include/parsing.hpp"
 
-void display_args_error() {
-    cerr << RED << BOLD << "Error: Invalid argument! " << RESET << endl;
-    cerr << BOLD << CYAN << "Usage: ./computor [polynomial]" << RESET << endl;
-}
+// void display_args_error() {
+//     cerr << "Error: Invalid argument! " << endl;
+//     cerr << "Usage: ./computor [polynomial]" << endl;
+// }
 
-void display_options(const Options& options) {
-    cout << BOLD << CYAN << "Options" << RESET << '\n';
-    const char* names[] = {"verbose", "fractions", "radicals", "interactive", "help"};
-    const bool values[] = {options.verbose, options.fractions, options.radicals,
-                           options.interactive, options.help};
+// void display_monomials(const vector<Monomial>& monomials) {
+//     cout << "Monomials (" << monomials.size() << ")" << '\n';
 
-    for (int i = 0; i < 5; ++i) {
-        cout << CYAN << "  " << names[i] << ": " << RESET
-             << (values[i] ? GREEN : RED) << (values[i] ? "true" : "false")
-             << RESET << '\n';
-    }
-    cout << CYAN << "  equation: " << RESET << YELLOW
-         << (options.equation ? *options.equation : "(not provided)")
-         << RESET << '\n';
-}
+//     if (monomials.empty()) {
+//         cout << "  (empty)" << '\n';
+//         return;
+//     }
 
-void display_monomials(const vector<Monomial>& monomials) {
-    cout << BOLD << CYAN << "Monomials (" << monomials.size() << ")"
-         << RESET << '\n';
+//     for (size_t i = 0; i < monomials.size(); ++i) {
+//         const Monomial& monomial = monomials[i];
 
-    if (monomials.empty()) {
-        cout << YELLOW << "  (empty)" << RESET << '\n';
-        return;
-    }
+//         // Use a local stream to preserve precision without changing cout's settings.
+//         ostringstream coefficient;
+//         coefficient.precision(12);
+//         coefficient << monomial.coefficient;
 
-    for (size_t i = 0; i < monomials.size(); ++i) {
-        const Monomial& monomial = monomials[i];
-
-        // Use a local stream to preserve precision without changing cout's settings.
-        ostringstream coefficient;
-        coefficient.precision(12);
-        coefficient << monomial.coefficient;
-
-        cout << CYAN << "  [" << i << "] " << RESET
-             << (monomial.coefficient < 0 ? RED : GREEN)
-             << coefficient.str() << RESET
-             << " * " << MAGENTA << "X^" << monomial.exponent << RESET
-             << "  (coefficient: " << YELLOW << coefficient.str() << RESET
-             << ", exponent: " << YELLOW << monomial.exponent << RESET
-             << ")\n";
-    }
-}
+//         cout << "  [" << i << "] "
+//              << coefficient.str()
+//              << " * " << "X^" << monomial.exponent
+//              << "  (coefficient: " << coefficient.str()
+//              << ", exponent: " << monomial.exponent
+//              << ")\n";
+//     }
+// }
 
 
 double my_sqrt(double number) {
 
     const double maximum = std::numeric_limits<double>::max();
 
-    // Reject infinity and NaN without using a math-library function.
     if (!(number >= 0.0 && number <= maximum)) {
         throw invalid_argument("Square root requires a finite, nonnegative number.");
     }
 
     if (number == 0)
         return 0.0;
+    
+    double low = 0.0;
+    double high = number + 1.0;
 
-    // Scale into [1, 4) so Newton's method handles tiny and large values.
-    double scaled = number;
-    double factor = 1.0;
+    while (true) {
+        double middle = (low + high) / 2.0;
 
-    while (scaled >= 4.0) {
-        scaled /= 4.0;
-        factor *= 2.0;
-    }
-
-    while (scaled < 1.0) {
-        scaled *= 4.0;
-        factor /= 2.0;
-    }
-
-    double guess = scaled;
-
-    for (int i = 0; i < 20; ++i) {
-        double next = (guess + scaled / guess) / 2.0;
-
-        // Stop when floating-point precision prevents further improvement.
-        if (next == guess)
+        if (middle == low || middle == high)
             break;
 
-        guess = next;
+        if (middle * middle > number)
+            high = middle;
+        else
+            low = middle;
     }
 
-    return guess * factor;
-}
-
-long long my_gcd(long long a, long long b) {
-    if (a < 0)
-        a = -a;
-    if (b < 0)
-        b = -b;
-
-    while (b != 0) {
-        long long remainder = a % b;
-        a = b;
-        b = remainder;
-    }
-
-    return a;
+    return low;
 }
 
 double my_abs(double value) {
@@ -119,24 +71,28 @@ bool my_isfinite(double value) {
     return value >= -maximum && value <= maximum;
 }
 
-// string format_fraction(long long numerator,
-//                        long long denominator,
-//                        bool imaginary = false) {
-//     long long divisor = my_gcd(numerator, denominator);
+// Writes a value as a fraction: -0.2 gives "-1/5", and 0.4 with the symbol "i" gives "2i/5".
+// We try the denominators 1, 2, 3... and keep the first one that gives a whole numerator.
+// If there is none (a square root that is not exact, for example), we keep the decimal.
+string to_fraction(double value, const string& symbol) {
+    ostringstream out;
 
-//     numerator /= divisor;
-//     denominator /= divisor;
+    for (int denominator = 1; denominator <= 1000; ++denominator) {
+        double numerator = value * denominator;
 
-//     ostringstream output;
+        if (my_abs(numerator) >= 1000000)
+            break;
 
-//     if (!imaginary || numerator != 1)
-//         output << numerator;
+        int whole = numerator < 0 ? numerator - 0.5 : numerator + 0.5;
 
-//     if (imaginary)
-//         output << "i";
+        if (my_abs(numerator - whole) <= 1e-12 * my_abs(numerator)) {
+            out << whole << symbol;
+            if (denominator != 1)
+                out << '/' << denominator;
+            return out.str();
+        }
+    }
 
-//     if (denominator != 1)
-//         output << "/" << denominator;
-
-//     return output.str();
-// }
+    out << value << symbol;
+    return out.str();
+}

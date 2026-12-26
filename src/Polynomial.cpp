@@ -1,8 +1,7 @@
 #include "../include/Polynomial.hpp"
 
-Polynomial::Polynomial(const vector<Monomial>& monomials,
-                       const Options& options)
-    : monomials(monomials), options(options)
+Polynomial::Polynomial(const vector<Monomial>& monomials)
+    : monomials(monomials)
 {
     map<int, double> sizes;
 
@@ -25,31 +24,19 @@ Polynomial::Polynomial(const vector<Monomial>& monomials,
 
 
 void Polynomial::display_reduced_form() const {
-    // if verbose enabled display clarification
-    if (options.verbose) {
-        cout << YELLOW
-             << "After moving all terms to the left and combining like terms:"
-             << RESET << '\n';
-    }
-    
-    cout << BOLD << CYAN << "Reduced form: " << RESET;
+    cout << "Reduced form: ";
 
     if (poly.empty()) {
-        cout << BOLD << CYAN << "0 * X^0 = 0" << RESET << endl;
+        cout << "0 * X^0 = 0" << endl;
         return;
     }
 
 
     bool mono_displayed = false;
 
-    for (auto it = poly.rbegin(); it != poly.rend(); ++it) {
+    for (auto it = poly.begin(); it != poly.end(); ++it) {
         int exponent = it->first;
         double coefficient = it-> second;
-
-        // no need to display things with coefficient = 0
-        if (coefficient == 0) {
-            continue;
-        }
 
         if (!mono_displayed) {
             if (coefficient < 0)
@@ -67,10 +54,6 @@ void Polynomial::display_reduced_form() const {
         cout << " * X^" << exponent;
 
         mono_displayed = true;
-    }
-
-    if (!mono_displayed) {
-        cout << "0";
     }
 
     cout << " = 0" << endl;
@@ -106,16 +89,7 @@ void Polynomial::solve_degree_one() {
         solution = 0.0;
     }
     
-    if (options.verbose) {
-        cout << YELLOW
-            << a << " * X = " << b << endl
-            << "=> X = " << b << " / " << a << "" << endl
-            << "=> X = " << solution
-            << RESET << endl;
-    }
-
-
-    cout << BOLD << CYAN << "The solution is:" << RESET << endl;
+    cout << "The solution is:" << endl;
     cout << solution << endl;
 }
 
@@ -137,24 +111,26 @@ void Polynomial::solve_degree_two() {
         throw std::invalid_argument("Numerical overflow while calculating the discriminant.");
     }
 
-    if (options.verbose) {
-        cout << YELLOW
-             << "a = " << a << ", b = " << b << ", c = " << c << endl
-             << "Delta = b^2 - 4 * a * c\n"
-             << "Delta = (" << b << ") * (" << b << ")"
-             << " - 4 * (" << a << ") * (" << c << ")\n"
-             << "Delta = " << delta
-             << RESET << endl;
+    // 0.1 or 0.6 are not exact in a double, so delta can be a tiny number instead of 0.
+    // Compared to b^2, a delta this small is only a rounding error.
+    if (my_abs(delta) <= 1e-12 * b * b) {
+        delta = 0;
     }
 
     if (delta > 0) {
-        if (options.verbose) {
-            cout << YELLOW << "This equation admits two distinct real (IR) solutions!" << RESET << endl;
-        }
-
         double root = my_sqrt(delta);
-        double x1 = 0.5 * (-b - root) / a;
-        double x2 = 0.5 * (-b + root) / a;
+        double x1;
+        double x2;
+
+        // Subtracting two close numbers loses digits, so we only use the formula
+        // where b and root add up. The other solution comes from x1 * x2 = c / a.
+        if (b > 0) {
+            x1 = 0.5 * (-b - root) / a;
+            x2 = c / (a * x1);
+        } else {
+            x2 = 0.5 * (-b + root) / a;
+            x1 = c / (a * x2);
+        }
 
         if (!my_isfinite(x1) || !my_isfinite(x2)) {
             throw invalid_argument("Solutions exceed the supported numerical range.");
@@ -168,33 +144,11 @@ void Polynomial::solve_degree_two() {
             x2 = 0.0;
         }
 
-        if (options.verbose) {
-            cout << YELLOW
-                 << "sqrt(delta) = " << root << '\n';
-
-            cout << "X1 = (-b - sqrt(delta)) / (2 * a)\n";
-            cout << "X1 = (-(" << b << ") - " << root
-                 << ") / (2 * (" << a << "))\n";
-            cout << "X1 = " << x1 << "\n\n";
-
-            cout << "X2 = (-b + sqrt(delta)) / (2 * a)\n";
-            cout << "X2 = (-(" << b << ") + " << root
-                 << ") / (2 * (" << a << "))\n";
-            cout << "X2 = " << x2 << '\n'
-                 << RESET;
-        }
-
-        cout << BOLD << CYAN
-             << "Discriminant is strictly positive, the two solutions are:"
-             << RESET << '\n';
+        cout << "Discriminant is strictly positive, the two solutions are:" << '\n';
         cout << x1 << '\n' << x2 << '\n';
 
 
     } else if (delta < 0) {
-        if (options.verbose) {
-            cout << YELLOW << "This equation admits two distinct complex (IC) solutions!" << RESET << endl;
-        }
-        
         double root = my_sqrt(-delta);
         double real = -b / (2.0 * a);
 
@@ -210,37 +164,13 @@ void Polynomial::solve_degree_two() {
             throw invalid_argument("Solutions exceed the supported numerical range.");
         }
 
-        if (options.verbose) {
-            cout << YELLOW
-                 << "sqrt(-delta) = " << root << endl;
+        cout << "Discriminant is strictly negative, the two complex solutions are:" << endl;
 
-            cout << "Real part = -b / (2 * a)\n";
-            cout << "Real part = -(" << b << ") / (2 * (" << a << "))\n";
-            cout << "Real part = " << real << "\n\n";
-
-            cout << "Imaginary magnitude = sqrt(-delta) / (2 * |a|)\n";
-            cout << "Imaginary magnitude = " << root
-                 << " / (2 * " << aa << ")\n";
-            cout << "Imaginary magnitude = " << imaginary << "\n\n";
-
-            cout << "X1 = " << real << " + " << imaginary << "i\n";
-            cout << "X2 = " << real << " - " << imaginary << "i\n"
-                 << RESET;
-        }
-
-        cout << BOLD << CYAN
-             << "Discriminant is strictly negative, the two complex solutions are:"
-             << RESET << endl;
-
-        cout << real << " + " << imaginary << "i\n";
-        cout << real << " - " << imaginary << "i\n";
+        cout << to_fraction(real, "") << " + " << to_fraction(imaginary, "i") << '\n';
+        cout << to_fraction(real, "") << " - " << to_fraction(imaginary, "i") << '\n';
 
 
     } else {
-        if (options.verbose) {
-            cout << YELLOW << "This equation admits one real (IR) solution!" << RESET << endl;
-        }
-
         double solution = -b / (2.0 * a);
 
         if (!my_isfinite(solution)) {
@@ -251,28 +181,17 @@ void Polynomial::solve_degree_two() {
             solution = 0.0;
         }
           
-        if (options.verbose) {
-            cout << YELLOW << "X = -b / (2 * a)" << endl;
-            cout << "X = -(" << b << ") / " << "(" << 2 << " * " << a << ")" << endl;
-            cout << "X = " << solution << endl;
-            cout << RESET;
-        }
-
-        cout << BOLD << CYAN
-             << "Discriminant is zero, the solution is:"
-             << RESET << '\n';
+        cout << "Discriminant is zero, the solution is:" << '\n';
         cout << solution << '\n';
     }
 }
 
 
 void Polynomial::solve() {
-    // remove mono with 0 coefficient
-    for (auto it = poly.begin(); it != poly.end(); ) {
-        if (it->second == 0)
-            it = poly.erase(it);
-        else
-            ++it;
+    // remove the highest powers while their coefficient is 0,
+    // so the last one left gives the degree
+    while (!poly.empty() && poly.rbegin()->second == 0) {
+        poly.erase(poly.rbegin()->first);
     }
 
     display_reduced_form();
@@ -282,21 +201,21 @@ void Polynomial::solve() {
 
     // you need to come back to this case displaying 0 = 0 ain't help seeing it clear
     if (degree == -1) {
-        cout << BOLD << CYAN << "Any real number is a solution." << RESET << endl;
+        cout << "Any real number is a solution." << endl;
         return;
     }
 
     if (degree == 0) {
-        cout << BOLD << CYAN << "No solution." << RESET << endl;
+        cout << "No solution." << endl;
         return;
     }
 
     // display polynom degree
-    cout << BOLD << CYAN << "Polynomial degree: " << RESET;
+    cout << "Polynomial degree: ";
     cout << degree << endl;
 
     if (degree > 2) {
-        cout << BOLD << CYAN << "The polynomial degree is strictly greater than 2, I can't solve." << RESET << endl;
+        cout << "The polynomial degree is strictly greater than 2, I can't solve." << endl;
         return;
     }
 

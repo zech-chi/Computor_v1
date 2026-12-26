@@ -35,11 +35,11 @@ int main(int argc, char** argv) {
     const string path = argc == 2 ? argv[1] : "tests/test.txt";
     ifstream file(path);
     if (!file) {
-        cerr << RED << "Cannot open test file: " << path << RESET << '\n';
+        cerr << "Cannot open test file: " << path << '\n';
         return 2;
     }
 
-    cout << BOLD << CYAN << "=== Parser value tests ===" << RESET
+    cout << "=== Parser value tests ==="
          << "\nFile: " << path << "\n\n";
 
     size_t line_number = 0;
@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
         const string expected = line.substr(0, tab);
         if (tab == string::npos || (expected != "ACCEPT" && expected != "REJECT")) {
             ++format_errors;
-            cout << RED << "FORMAT ERROR at line " << line_number << RESET
+            cout << "FORMAT ERROR at line " << line_number
                  << ": expected ACCEPT or REJECT followed by a tab\n"
                  << "  " << visible(line) << "\n\n";
             continue;
@@ -87,7 +87,7 @@ int main(int argc, char** argv) {
         }
         if (expected == "ACCEPT" && (!valid_values || expected_terms.empty())) {
             ++format_errors;
-            cout << RED << "FORMAT ERROR at line " << line_number << RESET
+            cout << "FORMAT ERROR at line " << line_number
                  << ": expected ACCEPT, equation, and coefficient:exponent pairs\n";
             continue;
         }
@@ -125,13 +125,12 @@ int main(int argc, char** argv) {
         if (success)
             ++passed;
 
-        cout << (success ? GREEN : RED) << BOLD
-             << (success ? "PASS" : "FAIL") << RESET
+        cout << (success ? "PASS" : "FAIL")
              << " #" << total << " (line " << line_number << ")"
              << " | expected " << expected << " | actual " << actual << '\n'
              << "  Input: " << visible(equation) << '\n';
 
-        cout << CYAN << "  Expected: " << RESET;
+        cout << "  Expected: ";
         if (expected == "REJECT") cout << "syntax rejection (no vector)";
         for (size_t i = 0; i < expected_terms.size(); ++i) {
             if (i != 0) cout << ", ";
@@ -140,13 +139,13 @@ int main(int argc, char** argv) {
         }
         cout << '\n';
         if (expected == "ACCEPT" && actual == "ACCEPT" && monomials.size() != expected_terms.size())
-            cout << RED << "  Term count mismatch: expected " << expected_terms.size()
-                 << ", got " << monomials.size() << RESET << '\n';
+            cout << "  Term count mismatch: expected " << expected_terms.size()
+                 << ", got " << monomials.size() << '\n';
 
         if (!error.empty()) {
-            cout << YELLOW << "  Reason: " << RESET << error << '\n';
+            cout << "  Reason: " << error << '\n';
         } else {
-            cout << CYAN << "  Parsed: " << RESET;
+            cout << "  Parsed: ";
             for (size_t i = 0; i < monomials.size(); ++i) {
                 if (i != 0)
                     cout << ", ";
@@ -159,18 +158,18 @@ int main(int argc, char** argv) {
     }
 
     if (file.bad()) {
-        cerr << RED << "Error while reading " << path << RESET << '\n';
+        cerr << "Error while reading " << path << '\n';
         return 2;
     }
 
     const bool success = total > 0 && passed == total && format_errors == 0;
-    cout << BOLD << (success ? GREEN : RED) << "=== Summary ===" << RESET
+    cout << "=== Summary ==="
          << "\nPassed: " << passed << '/' << total
          << " | Failed: " << total - passed
          << " | Format errors: " << format_errors << '\n'
          << "Checks term count, order, coefficients (tolerance 1e-12 * max(1, |expected|)), and exact exponents.\n";
     if (total == 0)
-        cerr << RED << "No test cases found.\n" << RESET;
+        cerr << "No test cases found.\n";
 
     // 0: all pass; 1: mismatches; 2: file or test-format problems.
     if (format_errors != 0 || total == 0)
