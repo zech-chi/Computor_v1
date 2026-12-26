@@ -26,15 +26,19 @@ void Parsing::parse_term(istringstream& input, int sign, vector<Monomial>& monom
 // Reads all the terms of one side. side_sign is 1 for the left side and -1 for the right side.
 void Parsing::parse_side(const string& side, int side_sign, vector<Monomial>& monomials) {
     istringstream input(side);
-    char sign = '+';
+    char sign;
 
-    do {
+    // the first term has no + or - operator before it
+    parse_term(input, side_sign, monomials);
+
+    // then every other term comes after + or -
+    while (input >> sign) {
         if (sign != '+' && sign != '-') {
             throw invalid_argument("Invalid equation: expected + or - between terms.");
         }
 
         parse_term(input, (sign == '-') ? -side_sign : side_sign, monomials);
-    } while (input >> sign);
+    }
 }
 
 vector<Monomial> Parsing::parse(const string& equation) {
