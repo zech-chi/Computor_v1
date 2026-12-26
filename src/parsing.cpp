@@ -11,6 +11,11 @@ void Parsing::parse_term(istringstream& input, int sign, vector<Monomial>& monom
     }
 
     // a lonely 0 is allowed, because the subject uses "... = 0". It adds nothing.
+    // How we know that the 0 is alone:
+    //   - input >> ws skips the spaces after the 0
+    //   - peek() looks at the next character without taking it out of the input
+    // If the next character is '*', it is a normal term like 0 * X^2, so we keep reading.
+    // If not, it is a lonely 0.
     if (coefficient == 0 && (input >> ws).peek() != '*') {
         return;
     }
