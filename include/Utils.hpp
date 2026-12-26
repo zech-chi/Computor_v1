@@ -7,12 +7,8 @@
 #include <map>
 #include <sstream>
 #include <limits>
-#include <climits>
 
 using namespace std;
-
-#define DEBUG true
-
 
 struct Monomial
 {
@@ -20,8 +16,8 @@ struct Monomial
     int exponent;
 };
 
-void display_args_error();
-void display_monomials(const vector<Monomial>& monomials);
+// void display_args_error();
+// void display_monomials(const vector<Monomial>& monomials);
 double my_sqrt(double number);
 double my_abs(double value);
 bool my_isfinite(double value);
