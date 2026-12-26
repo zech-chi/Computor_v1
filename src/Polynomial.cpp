@@ -3,6 +3,9 @@
 Polynomial::Polynomial(const vector<Monomial>& monomials)
     : monomials(monomials)
 {
+    // sizes helps us detect rounding errors: a result tiny next to its size is really 0.
+    // Example: 0.1 * X^0 + 0.2 * X^0 = 0.3 * X^0 leaves 5.55112e-17 instead of 0.
+    // Without sizes, we would print "No solution." instead of "Any real number is a solution."
     map<int, double> sizes;
 
     for (const Monomial& term : monomials) {
@@ -15,6 +18,10 @@ Polynomial::Polynomial(const vector<Monomial>& monomials)
         if (!my_isfinite(coefficient) || !my_isfinite(sizes[exponent])) {
             throw invalid_argument("Numerical overflow during reduction.");
         }
+
+        // A leftover smaller than tolerance is a rounding error, so it becomes 0.
+        // epsilon = 2.22045e-16 (precision of a double).
+        // We multiply by sizes because bigger numbers have bigger rounding errors.
         double tolerance = numeric_limits<double>::epsilon() * sizes[exponent];
         if (my_abs(coefficient) <= tolerance) {
             coefficient = 0;
